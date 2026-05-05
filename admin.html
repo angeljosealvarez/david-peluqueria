@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <title>David Martinez | Command Center Ultra</title>
+    
+    <!-- Fuentes & Iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Librerías Externas -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+           1. CORE VISUALS & VARIABLES
+           ========================================= */
+        :root {
+            --bg-deep: #030303;
+            --bg-glass: rgba(20, 20, 20, 0.7);
+            --bg-card: #0f0f0f;
+            --bg-input: #151515;
+            
+            --gold: #CBA135;
+            --gold-dim: rgba(203, 161, 53, 0.15);
+            --gold-glow: 0 0 20px rgba(203, 161, 53, 0.15);
+            
+            --danger: #ef4444;
+            --success: #10b981;
+            --info: #3b82f6;
+            --purple: #8b5cf6;
+            
+            --border: 1px solid rgba(255, 255, 255, 0.08);
+            --border-hover: 1px solid rgba(203, 161, 53, 0.4);
+            
+            --font-main: 'Manrope', sans-serif;
+            --font-display: 'Playfair Display', serif;
+            
+            --ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-deep); 
+            background-image: radial-gradient(circle at 15% 50%, rgba(203, 161, 53, 0.03), transparent 25%), radial-gradient(circle at 85% 30%, rgba(50, 50, 50, 0.05), transparent 25%);
+            color: #f0f0f0; 
+            font-family: var(--font-main); 
+            height: 100vh; 
+            display: flex; 
+            overflow: hidden; 
+        }
+
+        /* Scrollbar Premium */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+        /* =========================================
+           2. SIDEBAR (DESKTOP) & NAV (MOBILE)
+           ========================================= */
+        .sidebar { 
+            width: 260px; 
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: var(--border); 
+            display: flex; 
+            flex-direction: column; 
+            padding: 2rem; 
+            flex-shrink: 0; 
+            z-index: 100;
+            transition: 0.3s var(--ease);
+        }
+        
+        .logo { 
+            font-family: var(--font-display); 
+            font-size: 1.5rem; 
+            font-weight: 700; 
+            color: #fff; 
+            margin-bottom: 3rem; 
+            padding-bottom: 1rem; 
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo i { color: var(--gold); }
+
+        .nav-btn { 
+            background: transparent; 
+            border: none; 
+            color: #888; 
+            width: 100%; 
+            padding: 1rem; 
+            text-align: left; 
+            cursor: pointer; 
+            border-radius: 10px; 
+            transition: all 0.3s var(--ease); 
+            margin-bottom: 0.5rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 0.9rem; 
+            font-weight: 600;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.03); color: #fff; transform: translateX(5px); }
+        .nav-btn.active { 
+            background: var(--gold-dim); 
+            color: var(--gold); 
+            border: 1px solid rgba(203, 161, 53, 0.1);
+            box-shadow: var(--gold-glow);
+        }
+
+        /* =========================================
+           3. MAIN CONTENT AREA
+           ========================================= */
+        .main { 
+            flex: 1; 
+            padding: 2.5rem 3rem; 
+            overflow-y: auto; 
+            position: relative; 
+            scroll-behavior: smooth;
+        }
+
+        .header { 
+            display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; 
+            animation: slideDown 0.6s var(--ease);
+        }
+        .header h1 { font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .header-meta { color: #666; font-size: 0.9rem; font-family: monospace; }
+        
+        .action-btns { display: flex; gap: 1rem; }
+
+        /* =========================================
+           4. CARDS & STATS
+           ========================================= */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+        
+        .glass-card { 
+            background: var(--bg-card); 
+            border: var(--border); 
+            border-radius: 16px; 
+            padding: 1.5rem; 
+            position: relative; 
+            overflow: hidden;
+            transition: 0.3s var(--ease);
+        }
+        .glass-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: #fff; margin: 0.5rem 0; letter-spacing: -1px; }
+        .stat-label { color: #888; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+        .stat-icon { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 2rem; opacity: 0.1; color: #fff; }
+
+        /* Chart Area */
+        .chart-section { height: 350px; margin-bottom: 2.5rem; padding: 1.5rem; position: relative; }
+        
+        /* =========================================
+           5. TABLES & LISTS
+           ========================================= */
+        .table-container { 
+            background: var(--bg-card); 
+            border-radius: 16px; 
+            border: var(--border); 
+            overflow: hidden; 
+            margin-bottom: 2rem; 
+        }
+        .toolbar { 
+            padding: 1.5rem; 
+            border-bottom: var(--border); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: rgba(255,255,255,0.01);
+        }
+        
+        .search-bar { 
+            position: relative; 
+            width: 300px; 
+        }
+        .search-bar input { 
+            width: 100%; 
+            background: #080808; 
+            border: 1px solid #333; 
+            padding: 0.8rem 1rem 0.8rem 2.5rem; 
+            border-radius: 8px; 
+            color: #fff; 
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .search-bar input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(203, 161, 53, 0.1); }
+        .search-bar i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #555; font-size: 0.8rem; }
+
+        /* Standard Table (Desktop) */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { text-align: left; padding: 1.2rem; color: #666; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; border-bottom: var(--border); }
+        .data-table td { padding: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.02); color: #ddd; font-size: 0.95rem; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+        
+        /* Badges */
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+        .badge.gold { background: rgba(203, 161, 53, 0.1); color: var(--gold); border: 1px solid rgba(203, 161, 53, 0.2); }
+        .badge.blocked { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        /* Actions */
+        .btn-icon { width: 32px; height: 32px; border-radius: 8px; border: none; background: rgba(255,255,255,0.05); color: #aaa; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; margin-right: 5px; }
+        .btn-icon:hover { background: #fff; color: #000; transform: scale(1.1); }
+        .btn-icon.del:hover { background: var(--danger); color: #fff; }
+
+        /* =========================================
+           6. BUTTONS & INPUTS
+           ========================================= */
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--gold), #a17f28); 
+            color: #000; 
+            border: none; 
+            padding: 0.8rem 1.8rem; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            font-size: 0.8rem; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(203, 161, 53, 0.2);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(203, 161, 53, 0.4); }
+
+        .btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
+
+        /* =========================================
+           7. CALENDAR OVERRIDE
+           ========================================= */
+        .fc { font-family: var(--font-main); color: #ddd; }
+        .fc-toolbar-title { font-family: var(--font-display) !important; color: var(--gold); }
+        .fc-button { background: #222 !important; border: 1px solid #333 !important; }
+        .fc-button-active { background: var(--gold) !important; color: #000 !important; border-color: var(--gold) !important; }
+        .fc-event { border: none !important; cursor: pointer; padding: 2px 5px; }
+        #agenda .glass-card { overflow: hidden; }
+
+        /* =========================================
+           8. MODALS & TOASTS
+           ========================================= */
+        .modal-overlay { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); 
+            z-index: 1000; display: none; align-items: center; justify-content: center; opacity: 0; transition: 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-card { 
+            background: #111; border: 1px solid rgba(255,255,255,0.1); width: 90%; max-width: 450px; 
+            padding: 2rem; border-radius: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); 
+            transform: scale(0.95); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+        .form-full { grid-column: 1 / -1; }
+        
+        label { display: block; color: #666; font-size: 0.75rem; margin-bottom: 5px; font-weight: 700; text-transform: uppercase; }
+        input, select { 
+            width: 100%; background: #050505; border: 1px solid #333; color: #fff; padding: 1rem; 
+            border-radius: 8px; font-size: 1rem; transition: 0.3s; 
+        }
+        input:focus { border-color: var(--gold); }
+
+        /* Toast */
+        #toast-box { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { 
+            background: #1a1a1a; border-left: 4px solid var(--gold); padding: 1rem 1.5rem; 
+            border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 12px;
+            animation: slideIn 0.3s ease; min-width: 300px;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* =========================================
+           9. MOBILE OPTIMIZATIONS (IPHONE FIX)
+           ========================================= */
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow-y: auto; height: auto; }
+            
+            /* Bottom Nav */
+            .sidebar { 
+                position: fixed; bottom: 0; left: 0; width: 100%; height: auto; 
+                flex-direction: row; justify-content: space-around; padding: 10px; 
+                background: rgba(10,10,10,0.95); border-top: 1px solid #222; border-right: none;
+            }
+            .logo { display: none; }
+            .nav-btn { flex-direction: column; gap: 5px; font-size: 0.65rem; padding: 8px; width: auto; margin: 0; color: #666; background: transparent !important; border: none !important; box-shadow: none !important; }
+            .nav-btn i { font-size: 1.3rem; margin-bottom: 2px; }
+            .nav-btn.active { color: var(--gold); }
+            
+            /* Main Content */
+            .main { padding: 1.5rem; padding-bottom: 100px; }
+            .header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .header h1 { font-size: 2rem; }
+            .action-btns { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+            .btn-primary { grid-column: 1 / -1; justify-content: center; }
+            
+            /* CARD VIEW FOR TABLES */
+            .data-table thead { display: none; }
+            .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+            
+            .data-table tr { 
+                background: #151515; 
+                margin-bottom: 1rem; 
+                border-radius: 12px; 
+                padding: 1rem; 
+                border: 1px solid #222;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            }
+            
+            .data-table td { 
+                display: flex; 
+                justify-content: space-between; 
+                align-items: center; 
+                padding: 0.8rem 0; 
+                border-bottom: 1px solid #222; 
+                text-align: right;
+            }
+            .data-table td:last-child { border-bottom: none; padding-bottom: 0; margin-top: 10px; justify-content: flex-end; gap: 10px; }
+            .data-table td::before { 
+                content: attr(data-label); 
+                font-weight: 700; 
+                color: #666; 
+                font-size: 0.75rem; 
+                text-transform: uppercase;
+            }
+
+            .search-bar { width: 100%; }
+            .toolbar { flex-direction: column; align-items: stretch; gap: 1rem; }
+            #agenda .glass-card { min-height: auto !important; padding: 1rem; }
+            .fc { font-size: 0.86rem; }
+            .fc .fc-toolbar {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+                align-items: stretch;
+            }
+            .fc .fc-toolbar-chunk {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .fc-toolbar-title { font-size: 1.35rem !important; text-align: center; }
+            .fc-button { padding: 0.5rem 0.75rem !important; font-size: 0.78rem !important; }
+            .hide-mobile { display: none; }
+        }
+
+        /* Utility: Hide Sections */
+        .section { display: none; animation: fadeUp 0.5s ease; }
+        .section.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Tab Select in Modal */
+        .tab-group { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+        .tab-btn { flex: 1; background: #222; border: 1px solid #333; color: #888; padding: 10px; cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .tab-btn.active { background: var(--gold); color: #000; font-weight: 700; border-color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <!-- TOASTS -->
+    <div id="toast-box"></div>
+
+    <!-- NAVIGATION -->
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-crown"></i> D.M. <span>ADMIN</span></div>
+        <button class="nav-btn active" onclick="switchTab('dashboard')">
+            <i class="fas fa-chart-pie"></i> <span>Resumen</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('clientes')">
+            <i class="fas fa-users"></i> <span>Clientes</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('agenda')">
+            <i class="fas fa-calendar-alt"></i> <span>Agenda</span>
+        </button>
+        <button class="nav-btn" onclick="switchTab('config')">
+            <i class="fas fa-sliders-h"></i> <span>Configuración</span>
+        </button>
+        
+        <div style="flex:1"></div> 
+        
+        <button class="nav-btn" onclick="location.reload()" style="color: var(--danger);">
+            <i class="fas fa-sign-out-alt"></i> <span class="hide-mobile">Salir</span>
+        </button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        
+        <!-- HEADER -->
+        <header class="header">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <div class="header-meta">
+                    <span id="live-clock">00:00</span> &bull; <span id="current-date">Cargando fecha...</span>
+                </div>
+            </div>
+            <div class="action-btns">
+                <button class="btn-ghost" onclick="window.openModalTools()">
+                    <i class="fas fa-toolbox"></i> <span class="hide-mobile">Herramientas</span>
+                </button>
+                <button class="btn-primary" onclick="window.openModalCita()">
+                    <i class="fas fa-plus"></i> Nueva Cita
+                </button>
+            </div>
+        </header>
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="glass-card">
+                    <div class="stat-label">Citas Hoy</div>
+                    <div class="stat-value" id="stat-hoy">0</div>
+                    <div style="font-size: 0.8rem; color: var(--success);">
+                        <i class="fas fa-arrow-up"></i> Actividad en tiempo real
+                    </div>
+                    <i class="fas fa-calendar-day stat-icon"></i>
+                </div>
+                <div class="glass-card" style="border-color: rgba(203, 161, 53, 0.4);">
+                    <div class="stat-label" style="color: var(--gold);">Caja Estimada</div>
+                    <div class="stat-value" style="color: var(--gold);" id="stat-money">0€</div>
+                    <i class="fas fa-wallet stat-icon" style="color: var(--gold); opacity: 0.2;"></i>
+                </div>
+                <!-- NUEVO WIDGET: HORAS TRABAJADAS -->
+                <div class="glass-card">
+                    <div class="stat-label" style="color: var(--purple);">Carga Trabajo</div>
+                    <div class="stat-value" style="color: var(--purple);" id="stat-hours">0h</div>
+                    <div style="font-size: 0.8rem; color: #888;">Basado en citas totales</div>
+                    <i class="fas fa-hourglass-half stat-icon" style="color: var(--purple); opacity: 0.2;"></i>
+                </div>
+            </div>
+
+            <div class="glass-card chart-section">
+                <h3 style="margin-bottom: 1rem;">Rendimiento Financiero</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin-bottom: 1rem; color: var(--gold);">Próximos Turnos (Hoy)</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="today-table-body">
+                        <tr><td colspan="4" style="text-align:center; color:#444;">Cargando datos en vivo...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. CLIENTS VIEW -->
+        <section id="clientes" class="section">
+            <div class="table-container">
+                <div class="toolbar">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="clientSearch" placeholder="Buscar por nombre..." onkeyup="filterClients()">
+                    </div>
+                    <div style="font-size: 0.9rem; color: #666;">Total: <span id="client-count" style="color:#fff;">0</span></div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th style="text-align: right;">Gestionar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clients-table-body">
+                        <!-- JS Inserted -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. CALENDAR VIEW -->
+        <section id="agenda" class="section">
+            <div class="glass-card" style="min-height: 800px;">
+                <div id="calendar"></div>
+            </div>
+        </section>
+
+        <!-- 4. CONFIG VIEW -->
+        <section id="config" class="section">
+            <h3 style="margin-bottom: 2rem;">Ajustes del Negocio</h3>
+            
+            <div class="stats-grid">
+                <!-- NUEVO: CONFIGURACIÓN DE PRECIOS -->
+                <div class="glass-card">
+                    <i class="fas fa-tags stat-icon" style="color: #fff; opacity: 0.1;"></i>
+                    <h3 style="margin-bottom: 1rem;">Tarifas y Tiempos</h3>
+                    <div class="form-grid">
+                        <div>
+                            <label>Precio Corte (€)</label>
+                            <input type="number" id="cfg-price" value="15" onchange="window.saveConfig()">
+                        </div>
+                        <div>
+                            <label>Duración (min)</label>
+                            <input type="number" id="cfg-duration" value="30" onchange="window.saveConfig()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card" onclick="window.limpiarAyer()" style="cursor: pointer;">
+                    <i class="fas fa-broom stat-icon" style="color: var(--info); opacity: 0.2;"></i>
+                    <h3 style="color: var(--info);">Mantenimiento</h3>
+                    <p style="color: #666; margin-top: 10px;">Borrar citas pasadas (Ayer y antes)</p>
+                </div>
+                
+                <div class="glass-card" onclick="window.exportCSV()" style="cursor: pointer;">
+                    <i class="fas fa-file-csv stat-icon" style="color: var(--success); opacity: 0.2;"></i>
+                    <h3 style="color: var(--success);">Exportar Data</h3>
+                    <p style="color: #666; margin-top: 10px;">Descargar CSV con todas las citas</p>
+                </div>
+
+                <div class="glass-card" onclick="window.nuclearReset()" style="cursor: pointer; border-color: rgba(239, 68, 68, 0.3);">
+                    <i class="fas fa-radiation stat-icon" style="color: var(--danger); opacity: 0.2;"></i>
+                    <h3 style="color: var(--danger);">Zona Peligrosa</h3>
+                    <p style="color: #666; margin-top: 10px;">Borrar TODA la base de datos</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: NUEVA/EDITAR CITA -->
+    <div id="modal-cita" class="modal-overlay">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                <h2 id="modal-title">Nueva Reserva</h2>
+                <button class="close-modal" onclick="closeModal('modal-cita')"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <form onsubmit="event.preventDefault(); window.guardarCita();">
+                <input type="hidden" id="edit-id">
+                <div class="form-grid">
+                    <div class="form-full">
+                        <label>Nombre Cliente</label>
+                        <input type="text" id="input-nombre" required placeholder="Ej. Carlos Ruiz">
+                    </div>
+                    <div>
+                        <label>Fecha</label>
+                        <input type="date" id="input-fecha" required>
+                    </div>
+                    <div>
+                        <label>Hora</label>
+                        <select id="input-hora" required></select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 2rem; padding: 1rem;">
+                    Guardar Cita
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: HERRAMIENTAS AVANZADAS (NUEVO) -->
+    <div id="modal-tools" class="modal-overlay">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                <h2>Herramientas Avanzadas</h2>
+                <button class="close-modal" onclick="closeModal('modal-tools')"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="tab-group">
+                <div class="tab-btn active" onclick="switchToolTab('tab-day')">Bloq. Día</div>
+                <div class="tab-btn" onclick="switchToolTab('tab-week')">Bloq. Rango</div>
+                <div class="tab-btn" onclick="switchToolTab('tab-calc')">Calculadora</div>
+            </div>
+
+            <!-- TAB 1: BLOQUEAR DÍA -->
+            <div id="tab-day" class="tool-tab">
+                <p style="color:#888; margin-bottom:1rem; font-size:0.9rem;">Bloquea todas las horas de un día específico.</p>
+                <input type="date" id="block-day-input" style="margin-bottom:1rem;">
+                <button class="btn-primary" onclick="window.bloquearDiaCompleto()" style="width:100%; background:var(--danger); border:none;">
+                    Bloquear Día Entero
+                </button>
+            </div>
+
+            <!-- TAB 2: BLOQUEAR RANGO -->
+            <div id="tab-week" class="tool-tab" style="display:none;">
+                <p style="color:#888; margin-bottom:1rem; font-size:0.9rem;">Bloquea todos los Jueves y Sábados entre dos fechas (Vacaciones, bajas, etc).</p>
+                <div class="form-grid">
+                    <div><label>Desde</label><input type="date" id="range-start"></div>
+                    <div><label>Hasta</label><input type="date" id="range-end"></div>
+                </div>
+                <button class="btn-primary" onclick="window.bloquearRango()" style="width:100%; margin-top:1rem; background:var(--danger); border:none;">
+                    Bloquear Periodo
+                </button>
+            </div>
+
+            <!-- TAB 3: CALCULADORA -->
+            <div id="tab-calc" class="tool-tab" style="display:none;">
+                <p style="color:#888; margin-bottom:1rem; font-size:0.9rem;">Calcula la caja de un día específico.</p>
+                <input type="date" id="calc-day-input" onchange="window.calcularCajaDia()" style="margin-bottom:1rem;">
+                <div style="background:#222; padding:1rem; border-radius:8px; text-align:center;">
+                    <span style="color:#888; font-size:0.8rem;">TOTAL DÍA</span>
+                    <h3 id="calc-result" style="font-size:2rem; color:var(--gold);">0€</h3>
+                    <p id="calc-detail" style="font-size:0.8rem; color:#666;">0 citas confirmadas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE COMPAT -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // CONFIGURACIÓN DE FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyCK5w0MAYilNcsy7rdsF9JoDRWX3TUv2_Q",
+            authDomain: "peluqueria-7312d.firebaseapp.com",
+            projectId: "peluqueria-7312d",
+            storageBucket: "peluqueria-7312d.firebasestorage.app",
+            messagingSenderId: "102858506228",
+            appId: "1:102858506228:web:7ceed681e14f3d265a43a1"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const collectionName = "Peluqueria";
+
+        // VARIABLES GLOBALES
+        let allCitas = [];
+        let calendar = null;
+        let revenueChart = null;
+        
+        // Configuración por defecto (se sobreescribe con localStorage)
+        let APP_CONFIG = {
+            price: 15,
+            duration: 30
+        };
+
+        function parseLocalDate(fecha) {
+            const [year, month, day] = fecha.split('-').map(Number);
+            return new Date(year, month - 1, day);
+        }
+
+        function getTodayKey() {
+            const now = new Date();
+            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        // --- 1. INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadConfig(); // Cargar precios guardados
+            initClock();
+            initCalendar();
+            populateTimeSelects();
+            
+            // LISTENER EN TIEMPO REAL
+            db.collection(collectionName).onSnapshot((snapshot) => {
+                allCitas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // Ordenar por fecha y hora
+                allCitas.sort((a, b) => {
+                    if (a.fecha !== b.fecha) return a.fecha.localeCompare(b.fecha);
+                    return a.hora.localeCompare(b.hora);
+                });
+
+                updateDashboard();
+                updateClientsTable();
+                updateCalendar();
+                updateChart();
+                showToast("Datos sincronizados", "info");
+            }, (error) => {
+                console.error("Error:", error);
+                showToast("Error de conexión", "error");
+            });
+        });
+
+        // --- 2. GESTIÓN DE CONFIGURACIÓN ---
+        function loadConfig() {
+            const saved = localStorage.getItem('barberConfig');
+            if (saved) {
+                APP_CONFIG = JSON.parse(saved);
+                document.getElementById('cfg-price').value = APP_CONFIG.price;
+                document.getElementById('cfg-duration').value = APP_CONFIG.duration;
+            }
+        }
+
+        window.saveConfig = function() {
+            APP_CONFIG.price = parseFloat(document.getElementById('cfg-price').value) || 15;
+            APP_CONFIG.duration = parseInt(document.getElementById('cfg-duration').value) || 30;
+            localStorage.setItem('barberConfig', JSON.stringify(APP_CONFIG));
+            updateDashboard(); // Recalcular totales con nuevos precios
+            updateChart();
+            showToast("Configuración guardada");
+        }
+
+        // --- 3. LÓGICA DASHBOARD & ESTADÍSTICAS ---
+        function updateDashboard() {
+            const today = getTodayKey();
+            const citasHoy = allCitas.filter(c => c.fecha === today);
+            
+            // Estadísticas
+            document.getElementById('stat-hoy').innerText = citasHoy.length;
+            
+            // Calcular dinero real (Excluyendo BLOQUEADO)
+            const citasReales = allCitas.filter(c => c.nombre !== 'BLOQUEADO');
+            const totalMoney = citasReales.length * APP_CONFIG.price;
+            document.getElementById('stat-money').innerText = totalMoney + "€";
+            
+            // Calcular Horas Trabajadas
+            const totalMinutes = citasReales.length * APP_CONFIG.duration;
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            document.getElementById('stat-hours').innerText = `${hours}h ${mins}m`;
+
+            // Tabla Hoy
+            const tbody = document.getElementById('today-table-body');
+            tbody.innerHTML = '';
+
+            if(citasHoy.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 2rem; color: #444;">Sin citas para hoy.</td></tr>';
+                return;
+            }
+
+            citasHoy.forEach(cita => {
+                const isBlocked = cita.nombre === 'BLOQUEADO';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td data-label="Hora"><span style="color:var(--gold); font-weight:800;">${cita.hora}</span></td>
+                    <td data-label="Cliente">
+                        ${isBlocked 
+                            ? '<span class="badge blocked">BLOQUEADO</span>' 
+                            : `<span style="font-weight:600;">${cita.nombre}</span>`}
+                    </td>
+                    <td data-label="Estado">
+                        ${isBlocked ? '-' : '<span class="badge gold">Confirmado</span>'}
+                    </td>
+                    <td data-label="Acción">
+                        <button class="btn-icon" onclick="window.editarCita('${cita.id}')"><i class="fas fa-pen"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // --- 4. NUEVAS FUNCIONALIDADES DE BLOQUEO ---
+        
+        // Bloquear Día Completo
+        window.bloquearDiaCompleto = async () => {
+            const fecha = document.getElementById('block-day-input').value;
+            if (!fecha) return showToast("Selecciona una fecha", "error");
+            
+            // Generar horas para ese día
+            const horas = getHorasPorDia(parseLocalDate(fecha).getDay());
+            if(horas.length === 0 && !confirm("Este día no es laborable habitual. ¿Bloquear de todas formas?")) return;
+            const horasFinal = horas.length > 0 ? horas : ["09:00","10:00","11:00","12:00","13:00"]; // Fallback
+
+            await ejecutarBloqueoMasivo([fecha], horasFinal);
+            closeModal('modal-tools');
+        };
+
+        // Bloquear Rango (Semana/Mes)
+        window.bloquearRango = async () => {
+            const startStr = document.getElementById('range-start').value;
+            const endStr = document.getElementById('range-end').value;
+            
+            if(!startStr || !endStr) return showToast("Selecciona ambas fechas", "error");
+            if(startStr > endStr) return showToast("La fecha de inicio debe ser anterior", "error");
+
+            const fechasParaBloquear = [];
+            let current = parseLocalDate(startStr);
+            const end = parseLocalDate(endStr);
+
+            // Iterar por los días
+            while (current <= end) {
+                const diaSemana = current.getDay();
+                // Solo si es Jueves (4) o Sábado (6)
+                if (diaSemana === 4 || diaSemana === 6) {
+                    const local = new Date(current.getTime() - current.getTimezoneOffset() * 60000);
+                    fechasParaBloquear.push(local.toISOString().split('T')[0]);
+                }
+                current.setDate(current.getDate() + 1);
+            }
+
+            if(fechasParaBloquear.length === 0) return showToast("No hay Jueves ni Sábados en ese rango", "error");
+
+            if(!confirm(`Se bloquearán ${fechasParaBloquear.length} días laborables. ¿Continuar?`)) return;
+
+            // Procesar día a día para respetar sus horas específicas
+            const batch = db.batch();
+            let count = 0;
+
+            fechasParaBloquear.forEach(f => {
+                const d = parseLocalDate(f).getDay();
+                const horas = getHorasPorDia(d);
+                horas.forEach(h => {
+                    const ref = db.collection(collectionName).doc();
+                    batch.set(ref, {
+                        nombre: "BLOQUEADO",
+                        fecha: f,
+                        hora: h,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    count++;
+                });
+            });
+
+            try {
+                await batch.commit();
+                showToast(`Bloqueados ${count} turnos en total`, "info");
+                closeModal('modal-tools');
+            } catch(e) {
+                console.error(e);
+                showToast("Error en bloqueo masivo", "error");
+            }
+        };
+
+        // Helper para obtener horas
+        function getHorasPorDia(dia) {
+            if (dia === 4) return ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"];
+            if (dia === 6) return ["08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"];
+            return [];
+        }
+
+        async function ejecutarBloqueoMasivo(fechas, horas) {
+            const batch = db.batch();
+            fechas.forEach(f => {
+                horas.forEach(h => {
+                    const ref = db.collection(collectionName).doc();
+                    batch.set(ref, {
+                        nombre: "BLOQUEADO",
+                        fecha: f,
+                        hora: h,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                });
+            });
+            await batch.commit();
+            showToast("Bloqueo completado");
+        }
+
+        // --- 5. CALCULADORA DE CAJA ---
+        window.calcularCajaDia = function() {
+            const fecha = document.getElementById('calc-day-input').value;
+            if(!fecha) return;
+
+            const citasDia = allCitas.filter(c => c.fecha === fecha && c.nombre !== "BLOQUEADO");
+            const total = citasDia.length * APP_CONFIG.price;
+            
+            document.getElementById('calc-result').innerText = total + "€";
+            document.getElementById('calc-detail').innerText = `${citasDia.length} citas x ${APP_CONFIG.price}€`;
+        }
+
+
+        // --- [RESTO DE CÓDIGO ORIGINAL MANTENIDO: TABLAS, CALENDARIO, GRÁFICAS] ---
+        
+        function updateClientsTable(filterText = "") {
+            const tbody = document.getElementById('clients-table-body');
+            tbody.innerHTML = '';
+            
+            const filtered = allCitas.filter(c => c.nombre.toLowerCase().includes(filterText.toLowerCase()));
+            document.getElementById('client-count').innerText = filtered.length;
+
+            filtered.forEach(cita => {
+                const isBlocked = cita.nombre === 'BLOQUEADO';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td data-label="Fecha" style="color:#888; font-family:monospace;">${cita.fecha}</td>
+                    <td data-label="Hora" style="color:var(--gold); font-weight:700;">${cita.hora}</td>
+                    <td data-label="Cliente">
+                         ${isBlocked 
+                            ? '<span class="badge blocked">BLOQUEADO</span>' 
+                            : `<span style="font-weight:600; color:#fff;">${cita.nombre}</span>`}
+                    </td>
+                    <td data-label="Gestionar">
+                        <button class="btn-icon" onclick="window.editarCita('${cita.id}')"><i class="fas fa-pen"></i></button>
+                        <button class="btn-icon del" onclick="window.borrarCita('${cita.id}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        window.filterClients = () => {
+            const txt = document.getElementById('clientSearch').value;
+            updateClientsTable(txt);
+        }
+
+        function initCalendar() {
+            const el = document.getElementById('calendar');
+            const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
+            calendar = new FullCalendar.Calendar(el, {
+                initialView: isMobile() ? 'listWeek' : 'dayGridMonth',
+                locale: 'es',
+                firstDay: 1,
+                headerToolbar: isMobile()
+                    ? { left: 'prev,next', center: 'title', right: 'today' }
+                    : { left: 'prev,next', center: 'title', right: 'dayGridMonth,listWeek' },
+                height: 'auto',
+                events: [],
+                eventClick: (info) => window.editarCita(info.event.id)
+            });
+            calendar.render();
+
+            window.addEventListener('resize', () => {
+                const mobileNow = isMobile();
+                const desiredView = mobileNow ? 'listWeek' : 'dayGridMonth';
+                if (calendar.view.type !== desiredView) calendar.changeView(desiredView);
+                calendar.setOption('headerToolbar', mobileNow
+                    ? { left: 'prev,next', center: 'title', right: 'today' }
+                    : { left: 'prev,next', center: 'title', right: 'dayGridMonth,listWeek' }
+                );
+            });
+        }
+
+        function updateCalendar() {
+            if(!calendar) return;
+            const events = allCitas.map(c => ({
+                id: c.id,
+                title: c.nombre === 'BLOQUEADO' ? '⛔ BLOQUEADO' : `${c.hora} - ${c.nombre}`,
+                start: `${c.fecha}T${c.hora}`,
+                backgroundColor: c.nombre === 'BLOQUEADO' ? '#333' : '#CBA135',
+                textColor: c.nombre === 'BLOQUEADO' ? '#ff4d4d' : '#000'
+            }));
+            calendar.removeAllEvents();
+            calendar.addEventSource(events);
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const data = new Array(12).fill(0);
+            
+            allCitas.forEach(c => {
+                if(c.nombre !== 'BLOQUEADO') {
+                    const m = parseLocalDate(c.fecha).getMonth();
+                    data[m] += APP_CONFIG.price; // Usar precio dinámico
+                }
+            });
+
+            if(revenueChart) revenueChart.destroy();
+
+            revenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Ingresos (€)',
+                        data: data,
+                        borderColor: '#CBA135',
+                        backgroundColor: (context) => {
+                            const ctx = context.chart.ctx;
+                            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                            gradient.addColorStop(0, 'rgba(203, 161, 53, 0.4)');
+                            gradient.addColorStop(1, 'rgba(203, 161, 53, 0)');
+                            return gradient;
+                        },
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#000',
+                        pointBorderColor: '#CBA135'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } },
+                        x: { grid: { display: false }, ticks: { color: '#666' } }
+                    }
+                }
+            });
+        }
+
+        window.guardarCita = async () => {
+            const id = document.getElementById('edit-id').value;
+            const nombre = document.getElementById('input-nombre').value;
+            const fecha = document.getElementById('input-fecha').value;
+            const hora = document.getElementById('input-hora').value;
+
+            try {
+                if(id) {
+                    await db.collection(collectionName).doc(id).update({ nombre, fecha, hora });
+                    showToast("Cita actualizada correctamente");
+                } else {
+                    await db.collection(collectionName).add({ 
+                        nombre, fecha, hora, 
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp() 
+                    });
+                    showToast("Nueva cita creada");
+                }
+                closeModal('modal-cita');
+            } catch(e) {
+                console.error(e);
+                showToast("Error al guardar", "error");
+            }
+        };
+
+        window.borrarCita = async (id) => {
+            if(confirm("¿Estás seguro de eliminar esta cita?")) {
+                try {
+                    await db.collection(collectionName).doc(id).delete();
+                    showToast("Cita eliminada", "info");
+                } catch(e) { showToast("Error", "error"); }
+            }
+        };
+        
+        window.limpiarAyer = async () => {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const localYesterday = new Date(yesterday.getTime() - yesterday.getTimezoneOffset() * 60000);
+            const yStr = localYesterday.toISOString().split('T')[0];
+            
+            if(!confirm(`¿Borrar todas las citas anteriores al ${yStr}?`)) return;
+
+            const batch = db.batch();
+            let count = 0;
+            
+            allCitas.forEach(c => {
+                if(c.fecha <= yStr) {
+                    const ref = db.collection(collectionName).doc(c.id);
+                    batch.delete(ref);
+                    count++;
+                }
+            });
+
+            if(count > 0) {
+                await batch.commit();
+                showToast(`${count} citas antiguas eliminadas`);
+            } else {
+                showToast("No hay citas antiguas");
+            }
+        };
+
+        window.nuclearReset = async () => {
+            if(prompt("Escribe BORRAR para confirmar el reseteo total:") !== "BORRAR") return;
+            const batch = db.batch();
+            allCitas.forEach(c => {
+                const ref = db.collection(collectionName).doc(c.id);
+                batch.delete(ref);
+            });
+            await batch.commit();
+            showToast("Base de datos vaciada", "error");
+        };
+
+        window.exportCSV = () => {
+            let csv = "ID,Fecha,Hora,Cliente\n";
+            allCitas.forEach(row => csv += `${row.id},${row.fecha},${row.hora},"${row.nombre}"\n`);
+            const link = document.createElement("a");
+            link.href = "data:text/csv;charset=utf-8," + encodeURI(csv);
+            link.download = "DavidMartinez_Data.csv";
+            link.click();
+        };
+
+        window.editarCita = (id) => {
+            const cita = allCitas.find(c => c.id === id);
+            if(!cita) return;
+            document.getElementById('modal-title').innerText = "Editar Cita";
+            document.getElementById('edit-id').value = id;
+            document.getElementById('input-nombre').value = cita.nombre;
+            document.getElementById('input-fecha').value = cita.fecha;
+            document.getElementById('input-hora').value = cita.hora;
+            openModal('modal-cita');
+        };
+
+        window.openModalCita = () => {
+            document.getElementById('modal-title').innerText = "Nueva Reserva";
+            document.getElementById('edit-id').value = "";
+            document.getElementById('input-nombre').value = "";
+            document.getElementById('input-fecha').value = getTodayKey();
+            openModal('modal-cita');
+        };
+
+        window.openModalTools = () => openModal('modal-tools');
+        window.openModal = (id) => document.getElementById(id).classList.add('active');
+        window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+        window.switchTab = (id) => {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes(id));
+            if(btn) btn.classList.add('active');
+            
+            const titles = { 'dashboard': 'Dashboard', 'clientes': 'Lista Clientes', 'agenda': 'Agenda Mensual', 'config': 'Configuración' };
+            document.getElementById('page-title').innerText = titles[id];
+            
+            if(id === 'agenda') setTimeout(() => calendar.render(), 100);
+        };
+
+        window.switchToolTab = (id) => {
+            document.querySelectorAll('.tool-tab').forEach(t => t.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(id));
+            if(btn) btn.classList.add('active');
+        };
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.style.borderLeftColor = type === 'error' ? 'var(--danger)' : (type === 'info' ? 'var(--info)' : 'var(--success)');
+            el.innerHTML = `
+                <i class="fas ${type === 'error' ? 'fa-times-circle' : 'fa-check-circle'}" style="color:${type === 'error' ? 'var(--danger)' : 'var(--success)'}"></i>
+                <span>${msg}</span>
+            `;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function initClock() {
+            const update = () => {
+                const now = new Date();
+                document.getElementById('live-clock').innerText = now.toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+                document.getElementById('current-date').innerText = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+            };
+            setInterval(update, 1000);
+            update();
+        }
+
+        function populateTimeSelects() {
+            const times = ["08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"];
+            const opts = times.map(t => `<option value="${t}">${t}</option>`).join('');
+            document.getElementById('input-hora').innerHTML = opts;
+        }
+
+        // --- EXPORTAR A WINDOW ---
+        window.switchTab = switchTab;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+    </script>
+</body>
+</html>

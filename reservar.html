@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Reserva tu cita en Barbería David Martinez. Sistema exclusivo de gestión de turnos online.">
+    <title>Reservar Cita | Barbería David Martinez</title>
+    
+    <!-- Fuentes Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- FullCalendar CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+    <style>
+        /* =========================================
+           1. CORE CONFIGURATION & VARIABLES
+           ========================================= */
+        :root {
+            /* Colores Base - Dark Luxury */
+            --bg-deep: #050505;
+            --bg-surface: #0a0a0a;
+            --bg-card: #0f0f0f;
+            --bg-input: #121212;
+            
+            /* Acentos Dorados */
+            --gold-100: #F9F1D8;
+            --gold-200: #F3E5AB;
+            --gold-300: #EBD588;
+            --gold-400: #DBBC60;
+            --gold-500: #CBA135;
+            --gold-600: #AA862B;
+            --gold-700: #8A6D1C;
+            --gold-glow: rgba(203, 161, 53, 0.3);
+            
+            /* Textos */
+            --text-main: #F0F0F0;
+            --text-muted: #888888;
+            --text-dark: #000000;
+            
+            /* Tipografía */
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Manrope', sans-serif;
+            --font-accent: 'Cormorant Garamond', serif;
+            
+            /* UI Elements */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 16px;
+            --border-light: 1px solid rgba(255,255,255,0.08);
+            --border-gold: 1px solid rgba(203, 161, 53, 0.3);
+            
+            /* Animaciones */
+            --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --trans-fast: 0.3s ease;
+            --trans-smooth: 0.6s var(--ease-expo);
+        }
+
+        /* =========================================
+           2. RESET & GLOBAL STYLES
+           ========================================= */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent; /* Fix touch highlight */
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: default;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--gold-700); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold-500); }
+
+        /* Typography Utilities */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .title-xl { font-size: clamp(2.5rem, 5vw, 4rem); }
+        .title-lg { font-size: clamp(2rem, 4vw, 3rem); }
+        .title-md { font-size: 1.5rem; }
+        
+        .subtitle {
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--gold-500);
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        p { color: var(--text-muted); margin-bottom: 1.5rem; font-weight: 300; }
+        a { text-decoration: none; color: inherit; transition: var(--trans-fast); }
+
+        /* =========================================
+           3. BACKGROUND EFFECTS
+           ========================================= */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 900;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* =========================================
+           4. CUSTOM CURSOR
+           ========================================= */
+        @media (min-width: 992px) {
+            .cursor-dot, .cursor-outline {
+                position: fixed;
+                top: 0; left: 0;
+                transform: translate(-50%, -50%);
+                border-radius: 50%;
+                z-index: 9999;
+                pointer-events: none;
+            }
+            .cursor-dot { width: 6px; height: 6px; background: var(--gold-500); }
+            .cursor-outline {
+                width: 40px; height: 40px;
+                border: 1px solid rgba(203, 161, 53, 0.3);
+                transition: width 0.2s, height 0.2s, background 0.2s;
+            }
+            body:hover .cursor-outline { opacity: 1; }
+            body.hovering .cursor-outline {
+                width: 60px; height: 60px;
+                background: rgba(203, 161, 53, 0.05);
+                border-color: var(--gold-500);
+            }
+        }
+
+        /* =========================================
+           5. LAYOUT COMPONENTS (FULL WIDTH)
+           ========================================= */
+        .container {
+            max-width: 1400px; 
+            margin: 0 auto;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-padding { padding: 4rem 0; }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 1.5rem 0;
+            z-index: 1000;
+            transition: 0.4s;
+            background: linear-gradient(to bottom, rgba(5,5,5,0.95), transparent);
+        }
+        .navbar.scrolled {
+            background: rgba(5,5,5,0.98);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 1rem 0;
+        }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; max-width: 1600px; margin: 0 auto; padding: 0 2rem; }
+        .logo { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: #fff; }
+        .logo span { color: var(--gold-500); font-style: italic; }
+        
+        .back-link {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: 0.3s;
+        }
+        .back-link:hover { color: var(--gold-500); transform: translateX(-5px); }
+
+        .nav-link-lite {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold-300);
+            border: 1px solid rgba(203, 161, 53, 0.25);
+            padding: 0.7rem 1rem;
+            border-radius: 6px;
+            background: rgba(203, 161, 53, 0.06);
+        }
+        .nav-link-lite:hover { background: var(--gold-500); color: #050505; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 2.5rem;
+            background: var(--gold-500);
+            color: #000;
+            font-family: var(--font-body);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 0.8rem;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: 0.4s;
+            border-radius: 4px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--gold-glow);
+            background: #e0c279;
+        }
+        .btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* =========================================
+           6. BOOKING HEADER
+           ========================================= */
+        .booking-hero {
+            padding-top: 150px;
+            padding-bottom: 3rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .booking-hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, var(--gold-500), transparent);
+        }
+
+        .booking-lead {
+            max-width: 760px;
+            margin: 0 auto;
+            color: #b8b8b8;
+            font-size: 1rem;
+        }
+
+        .booking-notes {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1.4rem;
+        }
+
+        .note-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--gold-100);
+            border: 1px solid rgba(203, 161, 53, 0.22);
+            background: rgba(203, 161, 53, 0.07);
+            border-radius: 999px;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* =========================================
+           7. MAIN BOOKING GRID (FORM AREA)
+           ========================================= */
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; 
+            gap: 2rem;
+            align-items: start;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border: var(--border-light);
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+        }
+        .form-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+        }
+
+        /* Form Groups */
+        .form-group { margin-bottom: 2rem; position: relative; }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--gold-500);
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+        
+        .input-field {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 1.2rem;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: 0.3s;
+            border-radius: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            min-height: 52px;
+        }
+        .input-field:focus {
+            border-color: var(--gold-500);
+            box-shadow: 0 0 15px rgba(203, 161, 53, 0.1);
+        }
+
+        /* Time Slots Grid - ARREGLADO PARA MOVIL */
+        .time-slots-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .time-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 1rem 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            border-radius: 6px;
+            min-height: 50px;
+        }
+        .time-btn:hover { border-color: var(--gold-500); color: var(--gold-500); }
+        .time-btn.selected {
+            background: var(--gold-500);
+            color: #000;
+            border-color: var(--gold-500);
+            font-weight: 700;
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+        .time-btn.disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            text-decoration: line-through;
+            border-color: rgba(255,255,255,0.05);
+            color: #444;
+            pointer-events: none;
+        }
+
+        /* Summary Panel */
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--gold-500);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            border-radius: 12px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+        .summary-item span:first-child { color: var(--text-muted); font-size: 0.9rem; }
+        .summary-item span:last-child { color: #fff; font-weight: 500; }
+        
+        .summary-total {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--gold-500);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .summary-total h4 { font-size: 1.2rem; margin: 0; }
+        .summary-total span { font-family: var(--font-display); font-size: 1.5rem; color: var(--gold-500); }
+
+        /* =========================================
+           8. HUGE CALENDAR & LIST SECTION (FULL WIDTH)
+           ========================================= */
+        .calendar-wrapper {
+            margin-top: 4rem;
+            background: var(--bg-surface);
+            padding: 2rem;
+            border: var(--border-light);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .fc { 
+            font-family: var(--font-body); 
+            color: #fff; 
+            min-height: 640px;
+        }
+        .fc-theme-standard td, .fc-theme-standard th { border-color: rgba(255,255,255,0.1); }
+        .fc-col-header-cell-cushion { color: var(--gold-500); text-transform: uppercase; letter-spacing: 0.1em; padding: 1.5rem 0; font-size: 1.1rem; }
+        .fc-daygrid-day-number { color: var(--text-muted); font-size: 1.2rem; padding: 10px; }
+        
+        .fc-event {
+            background-color: var(--gold-500) !important;
+            border: 1px solid var(--gold-700) !important;
+            color: #000 !important;
+            font-weight: 700;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            margin-bottom: 4px;
+            cursor: default;
+            white-space: normal;
+        }
+        .fc-event-main {
+            color: #000 !important;
+            display: block;
+        }
+        
+        .fc-button-primary {
+            background: #222 !important;
+            border: 1px solid rgba(255,255,255,0.2) !important;
+            text-transform: uppercase;
+            font-size: 1rem !important;
+            letter-spacing: 0.1em;
+            padding: 0.8rem 1.5rem !important;
+        }
+        .fc-button-primary:hover { border-color: var(--gold-500) !important; color: var(--gold-500) !important; }
+        .fc-toolbar-title { font-family: var(--font-display); font-size: 2.5rem !important; }
+
+        /* LISTA DE CITAS */
+        .appointments-container {
+            max-width: 1400px;
+            margin: 3rem auto;
+            background: var(--bg-card);
+            padding: 2rem;
+            border-top: 2px solid var(--gold-500);
+            border-radius: 12px;
+        }
+
+        .appointments-list {
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .date-block {
+            background: rgba(255,255,255,0.03);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .date-header {
+            font-family: var(--font-accent);
+            color: var(--gold-500);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 0.5rem;
+        }
+        
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.05);
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .appointment-item:hover { background: rgba(255,255,255,0.05); padding-left: 10px; }
+        .appointment-time { color: #fff; font-weight: 700; }
+        .appointment-name { color: var(--text-muted); }
+        .empty-state {
+            grid-column: 1 / -1;
+            border: 1px dashed rgba(203, 161, 53, 0.25);
+            border-radius: 10px;
+            padding: 1.4rem;
+            color: #888;
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* =========================================
+           9. MODALS
+           ========================================= */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; } /* FIX: Usar flex para centrar */
+        .modal-content {
+            background: var(--bg-surface);
+            border: 1px solid var(--gold-500);
+            padding: 3rem;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: 0.5s;
+            border-radius: 16px;
+        }
+        .modal.active .modal-content { transform: translateY(0); opacity: 1; }
+        
+        .status-icon { font-size: 3rem; margin-bottom: 1.5rem; }
+        .success-icon { color: #4ade80; }
+        .error-icon { color: #f87171; }
+
+        /* =========================================
+           10. FOOTER
+           ========================================= */
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 4rem 0 2rem;
+            margin-top: 4rem;
+            font-size: 0.9rem;
+            background: #020202;
+        }
+        .footer-content { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        .footer-col h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 1.5rem; color: #666; }
+        .footer-links li { margin-bottom: 0.8rem; }
+        .footer-links a:hover { color: var(--gold-500); }
+
+        /* =========================================
+           11. RESPONSIVE ADJUSTMENTS (FIXED IPHONE)
+           ========================================= */
+        @media (max-width: 900px) {
+            .booking-grid { grid-template-columns: 1fr; }
+            .info-panel { position: static; margin-bottom: 0; }
+            
+            /* Ajuste para que las horas se vean bien en pantallas pequeñas (iPhone) */
+            .time-slots-container { 
+                grid-template-columns: repeat(3, 1fr); 
+            }
+            
+            .form-card { padding: 1.5rem; }
+            .title-xl { font-size: 2.5rem; }
+            .container { max-width: 100%; padding: 0 15px; }
+        }
+
+        @media (hover: none), (pointer: coarse) {
+            .cursor-dot, .cursor-outline { display: none; }
+        }
+
+        @media (max-width: 700px) {
+            .navbar { padding: 0.9rem 0; background: rgba(5,5,5,0.96); border-bottom: 1px solid rgba(255,255,255,0.08); }
+            .nav-inner { padding: 0 1rem; gap: 0.75rem; }
+            .logo { font-size: 1.05rem; white-space: nowrap; }
+            .back-link { font-size: 0; width: 42px; height: 42px; justify-content: center; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
+            .back-link i { font-size: 1rem; }
+            .nav-link-lite { font-size: 0; width: 42px; height: 42px; padding: 0; justify-content: center; display: inline-flex; align-items: center; }
+            .nav-link-lite i { font-size: 1rem; }
+            .booking-hero { padding-top: 110px; padding-bottom: 2rem; }
+            .booking-hero::after { height: 26px; }
+            .title-xl { font-size: 2.1rem; }
+            .booking-lead { font-size: 0.93rem; }
+            .note-pill { width: 100%; justify-content: center; font-size: 0.72rem; }
+            .booking-grid { gap: 1rem; }
+            .form-card, .summary-card, .calendar-wrapper, .appointments-container { border-radius: 10px; }
+            .summary-card { padding: 1.35rem; margin-bottom: 1rem; }
+            .summary-item { gap: 1rem; align-items: flex-start; }
+            .time-slots-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+            .time-btn { padding: 0.85rem 0.4rem; font-size: 0.95rem; }
+            .calendar-wrapper { padding: 1rem; margin-top: 2rem !important; }
+            .fc { min-height: 0; font-size: 0.86rem; }
+            .fc .fc-toolbar {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+                align-items: stretch;
+            }
+            .fc .fc-toolbar-chunk {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .fc-toolbar-title { font-size: 1.35rem !important; text-align: center; }
+            .fc-button-primary {
+                padding: 0.55rem 0.85rem !important;
+                font-size: 0.78rem !important;
+                letter-spacing: 0.05em;
+            }
+            .fc .fc-list-event-title,
+            .fc .fc-list-event-time { font-size: 0.88rem; }
+            .appointments-container { padding: 1.2rem; margin: 2rem auto; }
+            .appointments-list { grid-template-columns: 1fr; gap: 1rem; }
+            .date-block { padding: 1rem; }
+            .appointment-item { gap: 1rem; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FX BACKGROUND -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="noise-overlay"></div>
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="back-link" data-cursor-hover>
+                <i class="fas fa-arrow-left"></i> Volver al Inicio
+            </a>
+            <a href="index.html" class="logo">DAVID <span>MARTINEZ</span></a>
+            <a href="sorteo.html" class="nav-link-lite" data-cursor-hover><i class="fas fa-ticket-alt"></i> Sorteo</a>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <section class="booking-hero">
+        <div class="container">
+            <span class="subtitle reveal-text">Agenda Premium</span>
+            <h1 class="title-xl reveal-text" style="margin-bottom: 1rem;">Gestión de <span style="font-family: var(--font-accent); font-style: italic; color: var(--gold-500);">Reservas</span></h1>
+            <p class="booking-lead reveal-text">Reserva tu hueco en segundos. Solo se muestran reservas vigentes y los datos personales quedan privados.</p>
+            <div class="booking-notes reveal-up">
+                <span class="note-pill"><i class="fas fa-calendar-check"></i> Jueves y sábados</span>
+                <span class="note-pill"><i class="fas fa-lock"></i> Citas privadas</span>
+                <span class="note-pill"><i class="fas fa-clock"></i> Confirmación inmediata</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING SECTION -->
+    <section class="container">
+        
+        <!-- 1. GRID SUPERIOR: FORMULARIO Y RESUMEN -->
+        <div class="booking-grid">
+            
+            <!-- FORMULARIO -->
+            <div class="form-card reveal-up">
+                <form id="bookingForm" onsubmit="event.preventDefault(); handleBooking();">
+                    
+                    <div class="form-group">
+                        <label for="nombre">Nombre del Cliente</label>
+                        <input type="text" id="nombre" class="input-field" placeholder="Nombre y Apellido" required data-cursor-hover>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fecha">Fecha (Jueves o Sábado)</label>
+                        <input type="date" id="fecha" class="input-field" required data-cursor-hover>
+                        <div id="date-error" style="color: #f87171; font-size: 0.8rem; margin-top: 0.5rem; display: none;">
+                            <i class="fas fa-exclamation-circle"></i> Solo atendemos Jueves y Sábados.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Seleccionar Hora</label>
+                        <div id="slots-loader" style="display:none; color: var(--text-muted); font-size: 0.9rem;">
+                            <i class="fas fa-circle-notch fa-spin"></i> Cargando disponibilidad...
+                        </div>
+                        <div id="time-slots" class="time-slots-container">
+                            <span style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Selecciona una fecha para ver huecos.</span>
+                        </div>
+                        <input type="hidden" id="hora-seleccionada" required>
+                    </div>
+
+                    <div style="margin-top: 2rem;">
+                        <button type="submit" class="btn" id="submitBtn" disabled style="width: 100%;" data-cursor-hover>
+                            <span>Registrar Cita</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- RESUMEN -->
+            <div class="info-panel reveal-up" style="transition-delay: 0.1s;">
+                <div class="summary-card">
+                    <h3 class="title-md" style="margin-bottom: 1.5rem; text-align: center;">Datos de Reserva</h3>
+                    
+                    <div class="summary-item">
+                        <span>Cliente</span>
+                        <span id="summary-name" style="color: #fff; font-weight: 700;">---</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Fecha</span>
+                        <span id="summary-date">---</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Hora</span>
+                        <span id="summary-time" style="color: var(--gold-500); font-size: 1.2rem;">---</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <h4>Estado</h4>
+                        <span style="font-size: 1rem;">Pendiente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SECCIÓN CALENDARIO -->
+        <div class="calendar-wrapper reveal-up" style="margin-top: 4rem;">
+            <h3 class="title-lg" style="margin-bottom: 2rem; text-align: center;">Calendario de Citas</h3>
+            <div id="calendar"></div>
+        </div>
+
+        <!-- 3. LISTA DETALLADA -->
+        <div class="appointments-container reveal-up">
+            <h3 class="title-md" style="color: var(--gold-500);">Reservas vigentes</h3>
+            <div id="lista-citas" class="appointments-list">
+                <p style="color: #666;">Cargando...</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <a href="#" class="logo">DAVID <span>MARTINEZ</span></a>
+                <p style="margin-top: 1rem;">Sistema de Gestión Interno.</p>
+            </div>
+            <div class="footer-col" style="text-align: right;">
+                <p>&copy; 2025 Barbería David Martinez.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+    <div id="modal-success" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-check-circle status-icon success-icon"></i>
+            <h3 class="title-md">Cita Guardada</h3>
+            <p>La reserva se ha registrado correctamente en el sistema.</p>
+            <div style="margin-top: 2rem;">
+                <button class="btn" onclick="closeModal('modal-success'); window.location.reload();" data-cursor-hover>Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-error" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-times-circle status-icon error-icon"></i>
+            <h3 class="title-md">Error</h3>
+            <p id="error-text">No se pudo guardar la cita.</p>
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-outline" style="border: 1px solid #fff; background: transparent; color: #fff;" onclick="closeModal('modal-error')" data-cursor-hover>Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE & SCRIPTS -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // --- 1. FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyCK5w0MAYilNcsy7rdsF9JoDRWX3TUv2_Q",
+            authDomain: "peluqueria-7312d.firebaseapp.com",
+            projectId: "peluqueria-7312d",
+            storageBucket: "peluqueria-7312d.firebasestorage.app",
+            messagingSenderId: "102858506228",
+            appId: "1:102858506228:web:7ceed681e14f3d265a43a1",
+            measurementId: "G-FXD6RD3BVK",
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // --- 2. LOGICA FORMULARIO ---
+        const fechaInput = document.getElementById("fecha");
+        const slotsContainer = document.getElementById("time-slots");
+        const horaInput = document.getElementById("hora-seleccionada");
+        const dateError = document.getElementById("date-error");
+        const loader = document.getElementById("slots-loader");
+        const submitBtn = document.getElementById("submitBtn");
+        const nameInput = document.getElementById("nombre");
+
+        function getTodayKey() {
+            const now = new Date();
+            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        function parseLocalDate(fecha) {
+            const [year, month, day] = fecha.split('-').map(Number);
+            return new Date(year, month - 1, day);
+        }
+
+        function isCurrentOrFuture(fecha) {
+            return fecha >= getTodayKey();
+        }
+
+        fechaInput.min = getTodayKey();
+        
+        // Listeners para el resumen
+        nameInput.addEventListener('input', (e) => document.getElementById("summary-name").textContent = e.target.value || "---");
+
+        fechaInput.addEventListener("change", async () => {
+            const fecha = fechaInput.value;
+            // Reset UI
+            slotsContainer.innerHTML = "";
+            horaInput.value = "";
+            document.getElementById("summary-date").textContent = "---";
+            document.getElementById("summary-time").textContent = "---";
+            submitBtn.disabled = true;
+            dateError.style.display = "none";
+
+            if (!fecha) return;
+
+            const dateObj = parseLocalDate(fecha);
+            const diaSemana = dateObj.getDay(); 
+
+            if (!isCurrentOrFuture(fecha)) {
+                dateError.innerHTML = '<i class="fas fa-exclamation-circle"></i> No se pueden reservar fechas pasadas.';
+                dateError.style.display = "block";
+                fechaInput.value = "";
+                return;
+            }
+
+            // Validar Jueves(4) o Sabado(6)
+            if (diaSemana !== 4 && diaSemana !== 6) {
+                dateError.innerHTML = '<i class="fas fa-exclamation-circle"></i> Solo atendemos Jueves y Sábados.';
+                dateError.style.display = "block";
+                fechaInput.value = "";
+                return;
+            }
+
+            // Actualizar Resumen Fecha
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById("summary-date").textContent = dateObj.toLocaleDateString('es-ES', options);
+
+            loader.style.display = "block";
+            
+            // Consultar DB
+            let ocupadas = [];
+            try {
+                const snapshot = await db.collection("Peluqueria").where("fecha", "==", fecha).get();
+                ocupadas = snapshot.docs.map(doc => doc.data().hora);
+            } catch (error) { console.error(error); }
+
+            generarSlots(diaSemana, ocupadas);
+            loader.style.display = "none";
+        });
+
+        function generarSlots(dia, ocupadas) {
+            let horas = [];
+            if (dia === 4) horas = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"];
+            else if (dia === 6) horas = ["08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"];
+
+            if (horas.length === 0) {
+                slotsContainer.innerHTML = "<span class='text-muted'>No hay horarios.</span>";
+                return;
+            }
+
+            horas.forEach(hora => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "time-btn";
+                btn.textContent = hora;
+                
+                if (ocupadas.includes(hora)) {
+                    btn.classList.add("disabled");
+                    btn.disabled = true;
+                    btn.title = "Ocupado";
+                } else {
+                    btn.onclick = () => {
+                        document.querySelectorAll(".time-btn").forEach(b => b.classList.remove("selected"));
+                        btn.classList.add("selected");
+                        horaInput.value = hora;
+                        document.getElementById("summary-time").textContent = hora;
+                        submitBtn.disabled = false;
+                    };
+                }
+                slotsContainer.appendChild(btn);
+            });
+        }
+
+        async function handleBooking() {
+            const nombre = nameInput.value.trim();
+            const fecha = fechaInput.value;
+            const hora = horaInput.value;
+
+            if(!nombre || !fecha || !hora) return;
+            if(!isCurrentOrFuture(fecha)) {
+                document.getElementById('error-text').textContent = "No se pueden guardar citas en fechas pasadas.";
+                document.getElementById('modal-error').classList.add('active');
+                return;
+            }
+
+            submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Guardando...';
+            submitBtn.disabled = true;
+            let saved = false;
+
+            try {
+                // *** FIX CRÍTICO: DOBLE VERIFICACIÓN ***
+                // Consultamos de nuevo justo antes de guardar para evitar colisiones
+                const checkSnapshot = await db.collection("Peluqueria")
+                    .where("fecha", "==", fecha)
+                    .where("hora", "==", hora)
+                    .get();
+
+                if (!checkSnapshot.empty) {
+                    throw new Error("SLOT_TAKEN");
+                }
+
+                // Si está libre, guardamos
+                await db.collection("Peluqueria").add({
+                    nombre: nombre,
+                    fecha: fecha,
+                    hora: hora,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                saved = true;
+                document.getElementById('modal-success').classList.add('active');
+                
+            } catch (error) {
+                console.error(error);
+                let msg = "Error al conectar con la base de datos.";
+                
+                if (error.message === "SLOT_TAKEN") {
+                    msg = "¡Vaya! Alguien acaba de reservar ese hueco hace un segundo. Por favor, elige otro.";
+                    // Refrescar los huecos para mostrar el ocupado
+                    fechaInput.dispatchEvent(new Event('change'));
+                }
+
+                document.getElementById('error-text').textContent = msg;
+                document.getElementById('modal-error').classList.add('active');
+            } finally {
+                submitBtn.innerHTML = '<span>Registrar Cita</span>';
+                submitBtn.disabled = saved || !horaInput.value;
+            }
+        }
+
+        // --- 3. CALENDARIO Y RESERVAS VIGENTES ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarEl = document.getElementById('calendar');
+            const isMobile = () => window.matchMedia('(max-width: 700px)').matches;
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: isMobile() ? 'listWeek' : 'dayGridMonth',
+                locale: 'es',
+                firstDay: 1,
+                height: 'auto', 
+                dayMaxEvents: 3,
+                navLinks: false,
+                headerToolbar: isMobile()
+                    ? { left: 'prev,next', center: 'title', right: 'today' }
+                    : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listWeek' },
+                eventTimeFormat: { hour: '2-digit', minute: '2-digit', meridiem: false },
+                events: async function(info, successCallback, failureCallback) {
+                    try {
+                        const snapshot = await db.collection("Peluqueria").get();
+                        const events = [];
+                        const citasPorFecha = {};
+
+                        snapshot.forEach(doc => {
+                            const d = doc.data();
+                            if(d.fecha && d.hora && isCurrentOrFuture(d.fecha)) {
+                                const isBlocked = d.nombre === 'BLOQUEADO';
+                                events.push({
+                                    title: isBlocked ? `${d.hora} - No disponible` : `${d.hora} - Reservado`,
+                                    start: `${d.fecha}T${d.hora}`,
+                                    allDay: false,
+                                    backgroundColor: isBlocked ? '#2a2a2a' : '#CBA135',
+                                    borderColor: isBlocked ? '#444' : '#8A6D1C',
+                                    textColor: isBlocked ? '#f87171' : '#000'
+                                });
+
+                                if(!citasPorFecha[d.fecha]) citasPorFecha[d.fecha] = [];
+                                citasPorFecha[d.fecha].push(d);
+                            }
+                        });
+                        
+                        renderListaCitas(citasPorFecha);
+                        successCallback(events);
+                    } catch(e) { failureCallback(e); }
+                }
+            });
+            calendar.render();
+
+            window.addEventListener('resize', () => {
+                const mobileNow = isMobile();
+                const desiredView = mobileNow ? 'listWeek' : 'dayGridMonth';
+                if (calendar.view.type !== desiredView) {
+                    calendar.changeView(desiredView);
+                }
+                calendar.setOption('headerToolbar', mobileNow
+                    ? { left: 'prev,next', center: 'title', right: 'today' }
+                    : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listWeek' }
+                );
+            });
+        });
+
+        function renderListaCitas(citasPorFecha) {
+            const contenedor = document.getElementById('lista-citas');
+            contenedor.innerHTML = "";
+            const fechas = Object.keys(citasPorFecha).filter(isCurrentOrFuture).sort();
+            
+            if(fechas.length === 0) {
+                contenedor.innerHTML = "<div class='empty-state'>No hay reservas vigentes por ahora.</div>";
+                return;
+            }
+
+            fechas.forEach(fechaStr => {
+                const [yyyy, mm, dd] = fechaStr.split("-");
+                const divFecha = document.createElement('div');
+                divFecha.className = 'date-block';
+                divFecha.innerHTML = `<div class="date-header">${dd}/${mm}/${yyyy}</div>`;
+                
+                // Ordenar por hora
+                const citas = citasPorFecha[fechaStr].sort((a,b) => a.hora.localeCompare(b.hora));
+                
+                citas.forEach(cita => {
+                    const isBlocked = cita.nombre === 'BLOQUEADO';
+                    const divCita = document.createElement('div');
+                    divCita.className = 'appointment-item';
+                    divCita.innerHTML = `
+                        <span class="appointment-time">${cita.hora}</span>
+                        <span class="appointment-name">${isBlocked ? 'No disponible' : 'Reservado'}</span>
+                    `;
+                    divFecha.appendChild(divCita);
+                });
+                contenedor.appendChild(divFecha);
+            });
+        }
+
+        // --- 4. EXTRAS VISUALES ---
+        // Cursor
+        const cursorDot = document.querySelector("[data-cursor-dot]");
+        const cursorOutline = document.querySelector("[data-cursor-outline]");
+        
+        // Fix: Comprobación de null por si acaso
+        if(cursorDot && cursorOutline) {
+            window.addEventListener("mousemove", (e) => {
+                cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`;
+                cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
+            });
+        }
+        
+        // Modal Utils
+        window.closeModal = function(id) { document.getElementById(id).classList.remove('active'); }
+
+        // Animaciones Scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('active'); e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; } });
+        });
+        document.querySelectorAll('.reveal-up, .reveal-text').forEach(el => {
+            el.style.opacity='0'; el.style.transform='translateY(30px)'; el.style.transition='all 0.8s ease';
+            observer.observe(el);
+        });
+
+    </script>
+</body>
+</html>

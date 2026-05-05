@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sorteo visual de Barbería David Martinez con 100 boletos para cortes de pelo gratis.">
+    <meta name="theme-color" content="#050505">
+    <title>Sorteo 100 Boletos | David Martinez</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0d0d0d;
+            --surface-2: #151515;
+            --ink: #f7f3e8;
+            --muted: #a8a08d;
+            --gold: #cba135;
+            --gold-soft: #f2d17a;
+            --emerald: #0f8b6f;
+            --wine: #7a263a;
+            --line: rgba(255,255,255,0.12);
+            --shadow: 0 24px 70px rgba(0,0,0,0.55);
+            --font-body: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: "Playfair Display", serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: var(--font-body);
+            background: var(--bg);
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(180deg, rgba(5,5,5,0.5), #050505 86%),
+                url("https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=1800&auto=format&fit=crop") center/cover;
+            filter: saturate(0.85) contrast(1.08);
+            z-index: -2;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+            background-size: 44px 44px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-size: clamp(1.25rem, 4vw, 1.8rem);
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        .brand span {
+            color: var(--gold);
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 0.8rem;
+            border: 1px solid rgba(15,139,111,0.45);
+            background: rgba(15,139,111,0.14);
+            border-radius: 999px;
+            color: #d9fff5;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 800;
+        }
+
+        .status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c99e;
+            box-shadow: 0 0 14px rgba(34,201,158,0.8);
+        }
+
+        .hero {
+            min-height: calc(100svh - 76px);
+            display: grid;
+            grid-template-columns: minmax(0, 1.02fr) minmax(320px, 0.98fr);
+            align-items: center;
+            gap: clamp(2rem, 5vw, 5rem);
+            padding: clamp(2rem, 5vw, 5rem) 0 3rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gold-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 44px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3.2rem, 9vw, 8.25rem);
+            line-height: 0.9;
+            max-width: 800px;
+            letter-spacing: 0;
+        }
+
+        .gold-text { color: var(--gold-soft); font-style: italic; }
+
+        .hero-copy {
+            margin-top: 1.4rem;
+            max-width: 620px;
+            color: #d9d4c7;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            line-height: 1.75;
+        }
+
+        .date-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1px;
+            margin-top: 2rem;
+            border: 1px solid var(--line);
+            background: var(--line);
+        }
+
+        .date-cell {
+            background: rgba(13,13,13,0.9);
+            padding: 1rem;
+            min-height: 92px;
+        }
+
+        .date-cell span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+        }
+
+        .date-cell strong {
+            display: block;
+            color: #fff;
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+        .draw-stage {
+            position: relative;
+            min-height: 620px;
+            display: grid;
+            place-items: center;
+        }
+
+        .wheel-wrap {
+            position: relative;
+            width: min(86vw, 470px);
+            aspect-ratio: 1;
+            display: grid;
+            place-items: center;
+            filter: drop-shadow(0 28px 45px rgba(0,0,0,0.65));
+        }
+
+        .pointer {
+            position: absolute;
+            top: -8px;
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 34px solid var(--gold-soft);
+            z-index: 4;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.55));
+        }
+
+        .wheel {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 12px solid #1f1a12;
+            background:
+                repeating-conic-gradient(
+                    from -7deg,
+                    var(--gold) 0deg 12deg,
+                    #111 12deg 24deg,
+                    var(--emerald) 24deg 36deg,
+                    #22161b 36deg 48deg
+                );
+            animation: wheelSpin 9s cubic-bezier(.36,.02,.08,1) infinite;
+        }
+
+        .wheel::before {
+            content: "";
+            position: absolute;
+            inset: 18px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.28);
+            box-shadow: inset 0 0 35px rgba(0,0,0,0.65);
+        }
+
+        .wheel::after {
+            content: "";
+            position: absolute;
+            inset: -18px;
+            border-radius: 50%;
+            border: 1px solid rgba(203,161,53,0.4);
+        }
+
+        .wheel-center {
+            position: relative;
+            z-index: 3;
+            width: 46%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 30% 20%, #fff4c0, #cba135 42%, #6b4f12 100%);
+            color: #080808;
+            border: 8px solid #070707;
+            box-shadow: inset 0 0 18px rgba(255,255,255,0.35), 0 16px 32px rgba(0,0,0,0.55);
+        }
+
+        .wheel-center span {
+            display: block;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-weight: 900;
+        }
+
+        .wheel-center strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 8vw, 4.2rem);
+            line-height: 1;
+        }
+
+        .ticket-preview {
+            position: absolute;
+            right: 0;
+            bottom: 1rem;
+            width: min(86vw, 360px);
+            background:
+                radial-gradient(circle at 0 50%, transparent 0 14px, var(--ink) 15px),
+                radial-gradient(circle at 100% 50%, transparent 0 14px, var(--ink) 15px);
+            color: #111;
+            padding: 1.15rem 1.25rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transform: rotate(-3deg);
+            animation: ticketFloat 4.6s ease-in-out infinite;
+        }
+
+        .ticket-preview::before {
+            content: "";
+            position: absolute;
+            top: 12px;
+            bottom: 12px;
+            left: 74%;
+            border-left: 2px dashed rgba(17,17,17,0.24);
+        }
+
+        .ticket-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .ticket-title {
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.72rem;
+            color: #584111;
+        }
+
+        .ticket-prize {
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            line-height: 1;
+            margin-top: 0.45rem;
+        }
+
+        .ticket-number {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            line-height: 0.9;
+            color: #111;
+        }
+
+        .ticket-meta {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            color: #514735;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .section {
+            padding: clamp(3rem, 7vw, 6rem) 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 4rem);
+            line-height: 1;
+        }
+
+        .section p {
+            max-width: 520px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+
+        .mini-ticket {
+            min-height: 58px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(13,13,13,0.82);
+            color: #e7dfcc;
+            border-radius: 6px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mini-ticket::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 0 42%, rgba(255,255,255,0.16) 50%, transparent 58% 100%);
+            transform: translateX(-120%);
+            animation: ticketShine 5.2s linear infinite;
+            animation-delay: calc(var(--i) * 0.04s);
+        }
+
+        .mini-ticket:nth-child(5n) { border-color: rgba(203,161,53,0.32); color: var(--gold-soft); }
+        .mini-ticket:nth-child(7n) { border-color: rgba(15,139,111,0.32); }
+
+        .rules {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1px;
+            border: 1px solid var(--line);
+            background: var(--line);
+        }
+
+        .rule {
+            background: rgba(13,13,13,0.92);
+            padding: 1.4rem;
+            min-height: 150px;
+        }
+
+        .rule span {
+            color: var(--gold);
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .rule strong {
+            display: block;
+            margin-top: 0.7rem;
+            color: #fff;
+            font-size: 1.05rem;
+            line-height: 1.45;
+        }
+
+        .footer {
+            padding: 2rem 0;
+            color: #777;
+            font-size: 0.82rem;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @keyframes wheelSpin {
+            0% { transform: rotate(0deg); }
+            62% { transform: rotate(1240deg); }
+            74% { transform: rotate(1222deg); }
+            100% { transform: rotate(1440deg); }
+        }
+
+        @keyframes ticketFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-12px) rotate(-1deg); }
+        }
+
+        @keyframes ticketShine {
+            0%, 42% { transform: translateX(-120%); }
+            58%, 100% { transform: translateX(120%); }
+        }
+
+        @media (max-width: 920px) {
+            .hero {
+                grid-template-columns: 1fr;
+                min-height: auto;
+                padding-top: 2rem;
+            }
+
+            .draw-stage { min-height: 560px; }
+            .ticket-preview { left: 50%; right: auto; transform: translateX(-50%) rotate(-2deg); }
+            .date-strip, .rules { grid-template-columns: 1fr; }
+            .section-head { display: block; }
+            .section-head p { margin-top: 1rem; }
+            .ticket-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 560px) {
+            .shell { width: min(100% - 24px, 1180px); }
+            .topbar { min-height: 68px; }
+            .status { font-size: 0.62rem; padding: 0.48rem 0.58rem; letter-spacing: 0.08em; }
+            h1 { font-size: clamp(2.7rem, 16vw, 4.25rem); }
+            .hero-copy { font-size: 0.98rem; }
+            .hero { gap: 1rem; }
+            .date-strip { display: none; }
+            .draw-stage { min-height: 430px; }
+            .wheel-wrap { width: min(88vw, 330px); }
+            .ticket-preview { bottom: 0; padding: 1rem; }
+            .ticket-prize { font-size: 1.35rem; }
+            .ticket-number { font-size: 2.45rem; }
+            .ticket-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.42rem; }
+            .mini-ticket { min-height: 50px; font-size: 0.82rem; }
+            .footer { display: block; }
+            .footer span { display: block; margin-bottom: 0.5rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="shell topbar">
+        <div class="brand">DAVID <span>MARTINEZ</span></div>
+        <div class="status">Inscripciones abiertas</div>
+    </header>
+
+    <main>
+        <section class="shell hero">
+            <div>
+                <div class="eyebrow">Sorteo oficial</div>
+                <h1>100 boletos. <span class="gold-text">Cortes gratis.</span></h1>
+                <p class="hero-copy">Participación limitada del X al Y de junio. El sorteo se celebrará el día X de junio y el premio será una selección de cortes de pelo gratis en Barbería David Martinez.</p>
+
+                <div class="date-strip" aria-label="Fechas del sorteo">
+                    <div class="date-cell">
+                        <span>Periodo</span>
+                        <strong>Del X al Y de junio</strong>
+                    </div>
+                    <div class="date-cell">
+                        <span>Inscripciones</span>
+                        <strong>Abiertas hasta el día X</strong>
+                    </div>
+                    <div class="date-cell">
+                        <span>Boletos</span>
+                        <strong>100 números exclusivos</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="draw-stage" aria-label="Ruleta visual del sorteo">
+                <div class="wheel-wrap">
+                    <div class="pointer"></div>
+                    <div class="wheel"></div>
+                    <div class="wheel-center">
+                        <div>
+                            <span>Boleto</span>
+                            <strong id="featuredNumber">037</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <article class="ticket-preview" aria-label="Diseño del boleto">
+                    <div class="ticket-top">
+                        <div>
+                            <div class="ticket-title">Boleto oficial</div>
+                            <div class="ticket-prize">Corte gratis</div>
+                        </div>
+                        <div class="ticket-number" id="ticketNumber">037</div>
+                    </div>
+                    <div class="ticket-meta">
+                        <span>David Martinez</span>
+                        <span>Junio</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="shell section">
+            <div class="section-head">
+                <h2>Boletos 001-100</h2>
+                <p>Una tirada cerrada, numerada y pensada para que cada participación tenga presencia de boleto real.</p>
+            </div>
+            <div class="ticket-grid" id="ticketGrid" aria-label="Listado visual de 100 boletos"></div>
+        </section>
+
+        <section class="shell section">
+            <div class="rules">
+                <div class="rule">
+                    <span>Premio</span>
+                    <strong>Cortes de pelo gratis para el boleto ganador.</strong>
+                </div>
+                <div class="rule">
+                    <span>Disponibilidad</span>
+                    <strong>Inscripciones abiertas hasta el día X de junio.</strong>
+                </div>
+                <div class="rule">
+                    <span>Resultado</span>
+                    <strong>Ganador anunciado el día X de junio.</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="shell footer">
+        <span>© 2026 David Martinez. Sorteo visual promocional.</span>
+        <span>Boletos limitados del 001 al 100.</span>
+    </footer>
+
+    <script>
+        const ticketGrid = document.getElementById('ticketGrid');
+        const featuredNumber = document.getElementById('featuredNumber');
+        const ticketNumber = document.getElementById('ticketNumber');
+        const numbers = Array.from({ length: 100 }, (_, index) => String(index + 1).padStart(3, '0'));
+        let current = 36;
+
+        ticketGrid.innerHTML = numbers.map((number, index) => (
+            `<div class="mini-ticket" style="--i:${index}">${number}</div>`
+        )).join('');
+
+        setInterval(() => {
+            current = (current + 7) % numbers.length;
+            featuredNumber.textContent = numbers[current];
+            ticketNumber.textContent = numbers[current];
+        }, 1250);
+    </script>
+</body>
+</html>
