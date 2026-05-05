@@ -101,6 +101,37 @@
             position: relative;
         }
 
+        body.light-theme {
+            --c-bg-deep: #f4f1ea;
+            --c-bg-surface: #ffffff;
+            --c-bg-card: #f8f6f1;
+            --c-bg-highlight: #ece6d8;
+            --c-bg-modal: rgba(245, 241, 233, 0.96);
+            --c-text-primary: #1f1a12;
+            --c-text-secondary: #4e463a;
+            --c-text-muted: #796f60;
+            --g-dark-overlay: linear-gradient(to bottom, rgba(244,241,234,0) 0%, rgba(244,241,234,0.84) 60%, #f4f1ea 100%);
+            --g-card-hover: linear-gradient(180deg, rgba(139, 109, 28, 0.08) 0%, rgba(255,255,255,0) 100%);
+            --s-glow: 0 0 20px rgba(138, 109, 28, 0.18);
+        }
+
+        .theme-toggle {
+            border: 1px solid rgba(203, 161, 53, 0.4);
+            background: rgba(203, 161, 53, 0.12);
+            color: var(--c-gold-300);
+            border-radius: 999px;
+            padding: 0.6rem 0.95rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        body.light-theme .theme-toggle {
+            color: var(--c-gold-700);
+            background: rgba(138, 109, 28, 0.08);
+        }
+
         /* Canvas de Fondo (Partículas) */
         #bg-canvas {
             position: fixed;
@@ -1310,6 +1341,7 @@
             </ul>
 
             <button class="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false"><i class="fas fa-bars"></i></button>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema">☀️ Claro</button>
         </div>
     </nav>
 
@@ -1840,6 +1872,32 @@
                 nav.classList.remove('scrolled');
             }
         });
+
+        // --- 3A. TEMA CLARO / OSCURO ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('themeMode');
+
+        function setTheme(mode) {
+            const isLight = mode === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            if (themeToggle) {
+                themeToggle.textContent = isLight ? '🌙 Oscuro' : '☀️ Claro';
+            }
+            localStorage.setItem('themeMode', isLight ? 'light' : 'dark');
+        }
+
+        if (savedTheme === 'light') {
+            setTheme('light');
+        } else {
+            setTheme('dark');
+        }
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const isLight = document.body.classList.contains('light-theme');
+                setTheme(isLight ? 'dark' : 'light');
+            });
+        }
 
         // --- 3B. MENU MOVIL ---
         const menuBtn = document.querySelector('.menu-btn');
