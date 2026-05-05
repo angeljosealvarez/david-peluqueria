@@ -87,6 +87,36 @@
             cursor: default;
             -webkit-text-size-adjust: 100%;
         }
+        body.light-theme {
+            --bg-deep: #f4f1ea;
+            --bg-surface: #ffffff;
+            --bg-card: #faf7f0;
+            --bg-input: #fffdf8;
+            --text-main: #20180f;
+            --text-muted: #5f5344;
+            --gold-glow: rgba(138, 109, 28, 0.18);
+        }
+
+        .theme-toggle {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gold-300);
+            border: 1px solid rgba(203, 161, 53, 0.3);
+            padding: 0.7rem 1rem;
+            border-radius: 6px;
+            background: rgba(203, 161, 53, 0.06);
+            cursor: pointer;
+        }
+        body.light-theme .theme-toggle { color: var(--gold-700); background: rgba(138, 109, 28, 0.08); }
+        body.light-theme .navbar { background: linear-gradient(to bottom, rgba(244,241,234,0.95), transparent); }
+        body.light-theme .navbar.scrolled { background: rgba(244,241,234,0.98); border-bottom: 1px solid rgba(0,0,0,0.08); }
+        body.light-theme .logo { color: #1f1a12; }
+        body.light-theme .booking-hero,
+        body.light-theme .booking-panel,
+        body.light-theme .service-card,
+        body.light-theme .calendar-panel,
+        body.light-theme .confirmation-box { background: var(--bg-card); color: var(--text-main); }
 
         /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; }
@@ -662,7 +692,10 @@
                 <i class="fas fa-arrow-left"></i> Volver al Inicio
             </a>
             <a href="index.html" class="logo">DAVID <span>MARTINEZ</span></a>
-            <a href="sorteo.html" class="nav-link-lite" data-cursor-hover><i class="fas fa-ticket-alt"></i> Sorteo</a>
+            <div style="display:flex; gap:0.7rem; align-items:center;">
+                <a href="sorteo.html" class="nav-link-lite" data-cursor-hover><i class="fas fa-ticket-alt"></i> Sorteo</a>
+                <button class="theme-toggle" id="theme-toggle" type="button">☀️ Claro</button>
+            </div>
         </div>
     </nav>
 
@@ -839,6 +872,17 @@
             const [year, month, day] = fecha.split('-').map(Number);
             return new Date(year, month - 1, day);
         }
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('themeMode');
+        function setTheme(mode) {
+            const isLight = mode === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            if (themeToggle) themeToggle.textContent = isLight ? '🌙 Oscuro' : '☀️ Claro';
+            localStorage.setItem('themeMode', isLight ? 'light' : 'dark');
+        }
+        setTheme(savedTheme === 'light' ? 'light' : 'dark');
+        if (themeToggle) themeToggle.addEventListener('click', () => setTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light'));
 
         function isCurrentOrFuture(fecha) {
             return fecha >= getTodayKey();

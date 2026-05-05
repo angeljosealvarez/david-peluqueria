@@ -40,6 +40,26 @@
             overflow-x: hidden;
             -webkit-text-size-adjust: 100%;
         }
+        body.light-theme {
+            --bg: #f4f0e8;
+            --surface: #fff;
+            --surface-2: #f6f1e7;
+            --ink: #231b12;
+            --muted: #645947;
+            --line: rgba(0,0,0,0.14);
+        }
+        .theme-toggle {
+            border: 1px solid rgba(203,161,53,.35);
+            background: rgba(203,161,53,.1);
+            color: var(--gold);
+            border-radius: 999px;
+            padding: .55rem .85rem;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
 
         body::before {
             content: "";
@@ -513,7 +533,10 @@
 <body>
     <header class="shell topbar">
         <div class="brand">DAVID <span>MARTINEZ</span></div>
-        <div class="status">Inscripciones abiertas</div>
+        <div style="display:flex; align-items:center; gap:.7rem;">
+            <button class="theme-toggle" id="theme-toggle" type="button">☀️ Claro</button>
+            <div class="status">Inscripciones abiertas</div>
+        </div>
     </header>
 
     <main>
@@ -599,6 +622,17 @@
     </footer>
 
     <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('themeMode');
+        function setTheme(mode) {
+            const isLight = mode === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            if (themeToggle) themeToggle.textContent = isLight ? '🌙 Oscuro' : '☀️ Claro';
+            localStorage.setItem('themeMode', isLight ? 'light' : 'dark');
+        }
+        setTheme(savedTheme === 'light' ? 'light' : 'dark');
+        if (themeToggle) themeToggle.addEventListener('click', () => setTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light'));
+
         const ticketGrid = document.getElementById('ticketGrid');
         const featuredNumber = document.getElementById('featuredNumber');
         const ticketNumber = document.getElementById('ticketNumber');

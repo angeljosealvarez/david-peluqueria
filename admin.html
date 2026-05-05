@@ -53,6 +53,29 @@
             display: flex; 
             overflow: hidden; 
         }
+        body.light-theme {
+            --bg-deep: #f3f0e9;
+            --bg-glass: rgba(255,255,255,0.86);
+            --bg-card: #ffffff;
+            --bg-input: #f8f5ee;
+            --border: 1px solid rgba(0,0,0,0.1);
+            --gold-dim: rgba(203, 161, 53, 0.18);
+        }
+        .theme-toggle {
+            border: 1px solid rgba(203,161,53,.35);
+            background: rgba(203,161,53,.1);
+            color: var(--gold);
+            padding: .75rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        body.light-theme { color: #1f1a12; }
+        body.light-theme .sidebar { background: rgba(255,255,255,.86); }
+        body.light-theme .logo, body.light-theme .header h1 { color: #1f1a12; }
+        body.light-theme .nav-btn { color: #5f5a50; }
+        body.light-theme .glass-card, body.light-theme .table-container { background: #fff; }
+        body.light-theme .data-table td { color: #2c261d; }
 
         /* Scrollbar Premium */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -402,6 +425,7 @@
                 </div>
             </div>
             <div class="action-btns">
+                <button class="theme-toggle" id="theme-toggle" type="button">☀️ Claro</button>
                 <button class="btn-ghost" onclick="window.openModalTools()">
                     <i class="fas fa-toolbox"></i> <span class="hide-mobile">Herramientas</span>
                 </button>
@@ -654,6 +678,17 @@
             const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
             return local.toISOString().split('T')[0];
         }
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('themeMode');
+        function setTheme(mode) {
+            const isLight = mode === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            if (themeToggle) themeToggle.textContent = isLight ? '🌙 Oscuro' : '☀️ Claro';
+            localStorage.setItem('themeMode', isLight ? 'light' : 'dark');
+        }
+        setTheme(savedTheme === 'light' ? 'light' : 'dark');
+        if (themeToggle) themeToggle.addEventListener('click', () => setTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light'));
 
         // --- 1. INICIALIZACIÓN ---
         document.addEventListener('DOMContentLoaded', () => {
